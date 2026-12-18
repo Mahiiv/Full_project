@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: aura-engine-mahiiv
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm ci --include=dev && npm run build && bash server/prepare.sh
+    startCommand: bash server/demo.sh
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: ADMIN_KEY
+        generateValue: true

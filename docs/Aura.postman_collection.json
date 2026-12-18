@@ -1,0 +1,64 @@
+{
+  "info": {
+    "name": "Aura Engine • Inventory checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:4000" }],
+  "item": [
+    {
+      "name": "Page two • 50 products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory?page=2&limit=50"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page 2 has 50 items', () => { const p=pm.response.json(); pm.expect(p.items).to.have.length(50); pm.expect(p.currentPage).to.equal(2); pm.expect(p.totalRecords).to.be.at.least(50000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Laptop search • 5 results",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/inventory?search=laptop&limit=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Only five matching laptops returned', () => {const p=pm.response.json(); pm.expect(p.items).to.have.length(5); p.items.forEach(x=>pm.expect(x.productName.toLowerCase()).to.include('laptop')); console.log('First result',p.items[0].productName,'Matches',p.totalRecords);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fresh valuation • skip cache",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/analytics?fresh=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Live database totals',()=>{const a=pm.response.json(); pm.expect(a.priority).to.have.length(10); pm.expect(a.totalSKUs).to.be.at.least(50000); pm.expect(a.totalValue).to.be.closeTo(a.distribution.reduce((s,c)=>s+c.value,0),0.01); console.log('SKUs',a.totalSKUs,'Valuation USD',a.totalValue,'Out of stock',a.outOfStock);});",
+              "pm.test('Under 500 ms',()=>pm.expect(pm.response.responseTime).to.be.below(500));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
