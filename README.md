@@ -2,7 +2,7 @@
 
 A warehouse inventory dashboard for 50,000 synthetic products. Find stockouts, check the selling value of goods on hand, and export an entire filtered selection without loading the catalogue into the browser.
 
-[API checks](docs/Aura.postman_collection.json) · [Demo guide](docs/Demo.md) · [AI use](Prompts.md) · [Render configuration](render.yaml)
+[API checks](docs/Aura.postman_collection.json)· [AI use](Prompts.md) · [Render configuration](render.yaml)
 
 ## Run locally
 
