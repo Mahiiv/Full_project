@@ -7,17 +7,10 @@ import {
   Pencil,
   Search,
   SlidersHorizontal,
-  Package,
-  Headphones,
-  Armchair,
-  Shirt,
-  House,
-  Dumbbell,
-  BriefcaseBusiness,
 } from "lucide-react";
 import { categories, pageSize } from "../../shared";
 import { num, usd } from "../hooks/data";
-const icons = [Headphones, Armchair, Shirt, House, Dumbbell, BriefcaseBusiness];
+
 const columns = {
   productName: "Product",
   sku: "SKU",
@@ -196,14 +189,10 @@ export default function Grid({
               </thead>
               <tbody>
                 {data?.items.map((p) => {
-                  const Icon = icons[categories.indexOf(p.category)] || Package;
                   return (
                     <tr key={p._id}>
                       <td>
                         <button className="product" onClick={() => edit(p)}>
-                          <span>
-                            <Icon size={16} />
-                          </span>
                           {p.productName}
                         </button>
                       </td>

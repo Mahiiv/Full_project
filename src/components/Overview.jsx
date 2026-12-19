@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Package, DollarSign, PackageX, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -22,12 +22,9 @@ const palette = [
   "#f57082",
   "#64b5fc",
 ];
-function Stat({ title, value, note, Icon, tone }) {
+function Stat({ title, value, note }) {
   return (
     <article className="panel stat">
-      <div className={"symbol " + tone}>
-        <Icon size={22} />
-      </div>
       <div>{title}</div>
       <strong>{value}</strong>
       <small>{note}</small>
@@ -45,8 +42,7 @@ export default function Overview({ data, onCategory, onRisk, onProduct }) {
         <Stat
           title="Total SKUs"
           value={num(data.totalSKUs)}
-          Icon={Package}
-          tone="blue"
+
           note={
             num(data.totalUnits) +
             " units across " +
@@ -57,15 +53,13 @@ export default function Overview({ data, onCategory, onRisk, onProduct }) {
         <Stat
           title="Total inventory value"
           value={usd(data.totalValue)}
-          Icon={DollarSign}
-          tone="mint"
+
           note="At current selling prices · USD"
         />
         <Stat
           title="Out of stock"
           value={num(data.outOfStock)}
-          Icon={PackageX}
-          tone="pink"
+
           note={
             num(data.lowStock - data.outOfStock) +
             " more at or below reorder level"
@@ -140,7 +134,7 @@ export default function Overview({ data, onCategory, onRisk, onProduct }) {
                     isAnimationActive={false}
                     minPointSize={1}
                     barSize={12}
-                    radius={[0, 4, 4, 0]}
+
                     onClick={(_, i) => onProduct(data.priority[i].sku)}
                     style={{ cursor: "pointer" }}
                   >
@@ -154,7 +148,7 @@ export default function Overview({ data, onCategory, onRisk, onProduct }) {
                     {data.priority.map((p) => (
                       <Cell
                         key={p.sku}
-                        fill={p.stockQuantity <= 3 ? "#ff8364" : "#476ef6"}
+                        fill={p.stockQuantity <= 3 ? "#be5545" : "#3979b7"}
                       />
                     ))}
                   </Bar>

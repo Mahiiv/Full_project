@@ -1,14 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  LayoutDashboard,
-  Boxes,
-  Download,
-  Plus,
-  RefreshCw,
-  Layers,
-} from "lucide-react";
-import "@fontsource-variable/inter";
+import { Download, Plus, RefreshCw } from "lucide-react";
 import "./style.css";
 import { api, useData, useDebounced } from "./hooks/data";
 import Grid from "./components/Grid";
@@ -97,12 +89,7 @@ function App() {
     <>
       <header>
         <div className="shell bar">
-          <div className="brand">
-            <span>
-              <Layers size={22} strokeWidth={2.4} />
-            </span>
-            Aura Engine
-          </div>
+          <div className="brand">Aura Engine</div>
           <nav>
             {["Overview", "Inventory"].map((label, i) => (
               <button
@@ -110,13 +97,11 @@ function App() {
                 aria-current={inventory === !!i ? "page" : undefined}
                 onClick={() => navigate(!!i)}
               >
-                {i ? <Boxes size={17} /> : <LayoutDashboard size={17} />}
                 {label}
               </button>
             ))}
           </nav>
           <div className="status">
-            <i className={analytics.error ? "offline" : ""} />
             {analytics.error
               ? "Disconnected"
               : analytics.data
@@ -131,7 +116,6 @@ function App() {
           >
             <RefreshCw size={18} className={busy ? "animate-spin" : ""} />
           </button>
-          <span className="avatar">AE</span>
         </div>
       </header>
       <main className="shell">
