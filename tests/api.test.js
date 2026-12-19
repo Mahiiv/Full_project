@@ -72,6 +72,11 @@ if (process.env.TEST_URI) {
     await write({ sku: "AUD-2", price: 44, productName: "=Formula" }).expect(
       201,
     );
+    const fresh = await api.get("/api/analytics?fresh=1").expect(200);
+    assert.equal(fresh.body.totalValue, 220);
+    assert.equal(fresh.body.totalSKUs, 2);
+    assert.equal(fresh.body.distribution[0].count, 2);
+    assert.equal(fresh.headers["x-analytics-cache"], "MISS");
     const q = await api
       .get("/api/inventory?category=electronics&limit=1&sort=-price")
       .expect(200);

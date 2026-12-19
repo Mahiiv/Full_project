@@ -15,6 +15,7 @@ const schema = new mongoose.Schema(
   },
   { versionKey: false },
 );
+schema.index({ price: 1, _id: 1 });
 schema.index({ stockQuantity: 1, _id: 1 });
 schema.index({ category: 1, price: 1, _id: 1 });
 export function words(s) {

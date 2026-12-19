@@ -29,3 +29,7 @@ The same Zod payload schema protects creation and updates. Negative quantities a
 The initial environment could not start MongoDB 8. A local MongoDB 7 process with a loopback TCP connection worked. The first frontend build referenced an unavailable font stylesheet. Importing the package entry point fixed the build. The chart bundle was loaded separately to reduce initial JavaScript. A browser capture found that a price label matched both the filter and the editor, so the recording targeted the editor field specifically.
 
 The implementation and test results are in this repository. The narrated walkthrough uses local screen captures and the Postman collection executed via Newman. Final hosted timings and a desktop Postman recording remain separate review steps.
+
+## Hosted performance follow-up
+
+The first Render deployment exceeded the 500 ms target when grouping all products. In the single-process demo, MongoDB now groups products once at startup and again after API writes. The endpoint still runs the portfolio aggregation and indexed priority query on a response-cache miss. The response headers distinguish the data source and cache status. A fresh response does not imply a full collection scan. The test suite checks the valuation after both inserts and updates. The full product pipeline remains in use for external databases.

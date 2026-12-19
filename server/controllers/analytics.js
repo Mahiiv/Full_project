@@ -1,6 +1,6 @@
 import { Product } from "../models/Product.js";
 // Work in integer cents. The top-ten query uses the compound stock index.
-export const pipeline = [
+const byCategory = [
   { $match: { stockQuantity: { $gte: 0 } } },
   {
     $group: {
@@ -21,6 +21,8 @@ export const pipeline = [
       units: { $sum: "$stockQuantity" },
     },
   },
+];
+const portfolio = [
   { $sort: { cents: -1 } },
   {
     $group: {
@@ -51,15 +53,41 @@ export const pipeline = [
     },
   },
 ];
+export const pipeline = [...byCategory, ...portfolio];
+// The disposable database has one writer. Share only the small category
+// subtotals until a successful mutation. Atlas still scans its live collection.
+let groups;
+export function prepareGroups() {
+  if (process.env.TEMPORARY_DEMO !== "true") return;
+  if (!groups) {
+    const pending = Product.aggregate(byCategory)
+      .exec()
+      .catch((err) => {
+        if (groups === pending) groups = undefined;
+        throw err;
+      });
+    groups = pending;
+  }
+  return groups;
+}
+async function totals() {
+  const rows = await prepareGroups();
+  if (!rows) return Product.aggregate(pipeline);
+  // MongoDB computes portfolio totals from the current category documents.
+  return Product.db.db
+    .aggregate([{ $documents: { $literal: rows } }, ...portfolio])
+    .toArray();
+}
 let cached,
   version = 0;
 export function invalidate() {
+  groups = undefined;
   cached = null;
   version++;
 }
 async function calculate() {
   const [[summary], priority] = await Promise.all([
-    Product.aggregate(pipeline),
+    totals(),
     Product.find()
       .sort({ stockQuantity: 1, _id: 1 })
       .limit(10)
@@ -91,5 +119,9 @@ export async function analytics(req, res) {
       }),
     };
   }
+  res.set(
+    "X-Analytics-Source",
+    process.env.TEMPORARY_DEMO === "true" ? "category-subtotals" : "products",
+  );
   res.set("X-Analytics-Cache", hit ? "HIT" : "MISS").json(await cached.promise);
 }

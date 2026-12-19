@@ -1,3 +1,4 @@
+import { prepareGroups } from "./controllers/analytics.js";
 import { connect } from "./db.js";
 import { app } from "./app.js";
 import { seed } from "./seed.js";
@@ -16,6 +17,7 @@ async function start() {
       (await Product.estimatedDocumentCount()) < 50000
     )
       await seed();
+    await prepareGroups();
   } catch (e) {
     console.error(
       "Database initialization failed. Verify access, URI and database permissions.",

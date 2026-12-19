@@ -63,7 +63,7 @@ Setting price to 49 or stockQuantity to -1 returns 400 for authenticated writes.
 
 ## Performance and checks
 
-The standalone seeder uses deterministic SKU keys, Faker and batches of 1,000 upserts. Repeating the seed preserves existing records. Unique SKU, category, product name, search terms, stock and price indexes support server queries. Each search term is a normalized, anchored prefix. Analytics group inventory in MongoDB using integer cents. A parallel indexed query supplies the ten lowest quantities. A per-process 15-second cache is invalidated on writes. The visible page polls every 30 seconds. Use /api/analytics?fresh=1 for an uncached measurement.
+The standalone seeder uses deterministic SKU keys, Faker and batches of 1,000 upserts. Repeating the seed preserves existing records. Unique SKU, category, product name, search terms, stock and price indexes support server queries. Each search term is a normalized, anchored prefix. Analytics group inventory in MongoDB using integer cents. A parallel indexed query supplies the ten lowest quantities. A per-process 15-second cache is invalidated on writes. The visible page polls every 30 seconds. Use /api/analytics?fresh=1 to bypass the response cache. The single-process temporary demo computes category subtotals at startup and invalidates them on every successful API write. MongoDB aggregates these six subtotals on a fresh request and queries the live stock index for the lowest ten. The first request after a mutation rebuilds the subtotals and may take longer. Atlas mode runs the full product pipeline on each miss. X-Analytics-Source identifies which data was aggregated.
 
 | Local test with 50,000 records | Observed result |
 | --- | --- |
@@ -82,7 +82,7 @@ These are sample local results. Repeat against the live deployment before making
 
 ## Deployment
 
-**Combined Render service.** Import this repo as a Blueprint using render.yaml. The configuration requests a free Node web service, builds Vite, serves the UI and API on one origin and generates a server-only manager key. The first deployment without MONGODB_URI prepares a temporary Linux x86-64 MongoDB instance with synthetic products. It is bound to loopback. This disposable demo resets on restart or redeploy. Use it only for evaluation. The deployment setup was exercised locally, with hosted validation still pending.
+**Combined Render service.** Import this repo as a Blueprint using render.yaml. The configuration requests a free Node web service, builds Vite, serves the UI and API on one origin and generates a server-only manager key. The first deployment without MONGODB_URI prepares a temporary Linux x86-64 MongoDB instance with synthetic products. It is bound to loopback. This disposable demo resets on restart or redeploy. Use it only for evaluation. The [hosted demo](https://aura-engine-mahiiv-bycj.onrender.com/) and [API](https://aura-engine-mahiiv-bycj.onrender.com/api/analytics) share one Render service.
 
 **Persistent Atlas demo.** Set MONGODB_URI in the Render environment before rebuilding. The startup script uses Atlas when this variable is present. To seed automatically, use a dedicated empty database named aura_demo and set SEED_DEMO=true for the initial run. Disable that flag afterward. Alternatively seed once from a local trusted machine. Check /health and /api/analytics after deployment. Only use mock data. Public GET and CSV routes make this demo unsuitable for confidential operational data.
 

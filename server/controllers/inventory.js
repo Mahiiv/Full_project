@@ -24,7 +24,11 @@ function sorted(q, f) {
   const field = descending ? q.sort.slice(1) : q.sort;
   const direction = descending ? -1 : 1;
   return Product.find(f)
-    .sort({ [field]: direction, _id: direction })
+    .sort(
+      field === "sku"
+        ? { sku: direction }
+        : { [field]: direction, _id: direction },
+    )
     .lean()
     .maxTimeMS(15000);
 }
